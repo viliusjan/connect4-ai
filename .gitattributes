@@ -1,1 +1,2 @@
-templates/index.html linguist-vendored
+# The page is one HTML file (markup, CSS and JS); leave it out of the language bar.
+*.html linguist-detectable=false
