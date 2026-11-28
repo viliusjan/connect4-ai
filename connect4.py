@@ -2,7 +2,6 @@ from flask import Flask, render_template, request, jsonify, session
 import numpy as np
 import math
 import time
-import pickle
 
 app = Flask(__name__)
 app.secret_key = "paste_the_key_here"  # Change this to a random string!
@@ -184,27 +183,37 @@ class Connect4AI:
 
 
 def get_game():
-    if "game" in session:
-        game = pickle.loads(session["game"])
-    else:
-        game = Connect4()
+    # The session cookie is client data: store plain JSON values only and rebuild the game.
+    game = Connect4()
+    state = session.get("game")
+    if not isinstance(state, dict):
+        return game
+    try:
+        board = np.array(state["board"], dtype=int)
+        if board.shape != (6, 7) or not np.isin(board, (0, 1, 2)).all():
+            return game
+        game.board = board
+        game.current_player = int(state["current_player"])
+        game.move_count = int(state["move_count"])
+        game.game_start_time = float(state["game_start_time"])
+        game.game_ended = bool(state["game_ended"])
+    except (KeyError, TypeError, ValueError):
+        return Connect4()
     return game
 
 
 def save_game(game):
-    session["game"] = pickle.dumps(game)
+    session["game"] = {
+        "board": game.board.tolist(),
+        "current_player": game.current_player,
+        "move_count": game.move_count,
+        "game_start_time": game.game_start_time,
+        "game_ended": game.game_ended,
+    }
 
 
 def get_ai():
-    if "ai" in session:
-        ai = pickle.loads(session["ai"])
-    else:
-        ai = Connect4AI(depth=5)
-    return ai
-
-
-def save_ai(ai):
-    session["ai"] = pickle.dumps(ai)
+    return Connect4AI(depth=5)
 
 
 def get_stats():
@@ -243,9 +252,7 @@ def get_game_state():
 @app.route("/new_game", methods=["POST"])
 def new_game():
     game = Connect4()
-    ai = Connect4AI(depth=5)
     save_game(game)
-    save_ai(ai)
     stats = get_stats()
     return jsonify(
         {
@@ -271,9 +278,9 @@ def make_move():
     stats = get_stats()
     if game.game_ended:
         return jsonify({"error": "Game has ended! Start a new game."})
-    data = request.json
-    col = data["column"]
-    if not game.is_valid_move(col):
+    data = request.get_json(silent=True) or {}
+    col = data.get("column")
+    if not isinstance(col, int) or not game.is_valid_move(col):
         return jsonify({"error": "Invalid move!"})
     game.make_move(col, 1)
     winner = game.check_winner()
@@ -312,7 +319,6 @@ def make_move():
         stats["ai_wins"] += 1
         game.game_ended = True
         save_game(game)
-        save_ai(ai)
         save_stats(stats)
         return jsonify(
             {
@@ -329,7 +335,6 @@ def make_move():
         stats["draws"] += 1
         game.game_ended = True
         save_game(game)
-        save_ai(ai)
         save_stats(stats)
         return jsonify(
             {
@@ -341,7 +346,6 @@ def make_move():
             }
         )
     save_game(game)
-    save_ai(ai)
     save_stats(stats)
     return jsonify(
         {
