@@ -4,6 +4,10 @@ Play Connect 4 against a computer that looks five moves ahead.
 
 Minimax search with alpha-beta pruning, written in Python. Flask serves it to your browser.
 
+<p align="center">
+  <img src="docs/demo.gif" width="576" alt="One game in the browser. The player drops red discs, the computer answers with yellow, and the computer wins with four yellow discs in a row.">
+</p>
+
 The computer's median move takes 0.093 s, measured on 30 positions with an Intel Core Ultra 5 125H.
 
 [What it searches](#what-it-searches) · [Run it](#run-it) · [Limits](#limits)
