@@ -4,6 +4,8 @@ Play Connect 4 against a computer that looks five moves ahead.
 
 Minimax search with alpha-beta pruning, written in Python. Flask serves it to your browser.
 
+The 2025 code is mine. The 2026 changes (security fixes, tests, measurement, page design, README, demo GIF and CI) were made with Claude Code; each is its own commit.
+
 <p align="center">
   <img src="docs/demo.gif" width="576" alt="One game in the browser. The player drops red discs, the computer answers with yellow, and the computer wins with four yellow discs in a row.">
 </p>
