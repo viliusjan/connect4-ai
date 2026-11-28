@@ -1,0 +1,8 @@
+# 30 positions from random play (seed 1), AI to move, depth 5
+# CPU: Intel64 Family 6 Model 170 Stepping 4, GenuineIntel | Python 3.12.16 | Windows-11-10.0.26300-SP0
+alpha-beta: time per move (s)      median      0.093   max      0.246
+alpha-beta: positions per move     median      1,806   max      3,760
+plain minimax: time per move (s)   median      1.578   max      1.911
+plain minimax: positions per move  median     18,299   max     19,607
+# same move chosen in all 30 positions; total 47 s
+# CPU model (Win32_Processor.Name): Intel(R) Core(TM) Ultra 5 125H
