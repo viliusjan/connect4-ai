@@ -272,7 +272,7 @@ def new_game():
 def reset_stats():
     stats = {"human_wins": 0, "ai_wins": 0, "draws": 0}
     save_stats(stats)
-    return jsonify({"message": "Stats reset successfully! 🔄", "stats": stats})
+    return jsonify({"message": "Stats reset.", "stats": stats})
 
 
 @app.route("/make_move", methods=["POST"])
@@ -297,7 +297,7 @@ def make_move():
             {
                 "board": game.board.tolist(),
                 "winner": 1,
-                "message": "🎉 Congratulations! You won! Ready for another round?",
+                "message": "You won.",
                 "stats": stats,
                 "moves": game.move_count,
                 "time": round(time.time() - game.game_start_time, 1),
@@ -312,7 +312,7 @@ def make_move():
             {
                 "board": game.board.tolist(),
                 "winner": 0,
-                "message": "It's a draw! Excellent game! 🤝",
+                "message": "Draw.",
                 "stats": stats,
             }
         )
@@ -329,7 +329,7 @@ def make_move():
                 "board": game.board.tolist(),
                 "winner": 2,
                 "ai_move": ai_move,
-                "message": "🤖 AI wins this round! Try again!",
+                "message": "The computer won.",
                 "stats": stats,
                 "thinking_time": round(thinking_time, 2),
                 "nodes_evaluated": nodes,
@@ -345,7 +345,7 @@ def make_move():
                 "board": game.board.tolist(),
                 "winner": 0,
                 "ai_move": ai_move,
-                "message": "It's a draw! Great game! 🤝",
+                "message": "Draw.",
                 "stats": stats,
             }
         )
