@@ -1,10 +1,14 @@
 from flask import Flask, render_template, request, jsonify, session
 import numpy as np
 import math
+import os
+import secrets
 import time
 
 app = Flask(__name__)
-app.secret_key = "paste_the_key_here"  # Change this to a random string!
+# Signs the session cookie. Set SECRET_KEY to keep sessions across restarts;
+# without it a random key is used, so sessions end when the server stops.
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
 
 class Connect4:
