@@ -1,128 +1,52 @@
-# Connect 4 AI Game 🔴🟡
+# connect4-ai
 
-A modern, web-based Connect 4 game featuring an intelligent AI opponent powered by the Minimax algorithm with Alpha-Beta Pruning. Challenge yourself against a strategic AI that thinks 5 moves ahead!
+Play Connect 4 against a computer that looks five moves ahead.
 
-## ✨ Features
+Minimax search with alpha-beta pruning, written in Python. Flask serves it to your browser.
 
-- 🧠 **Intelligent AI Opponent** — Minimax with Alpha-Beta Pruning for strategic gameplay
-- 👥 **Multi-User Support** — Each browser gets its own game session
-- 📱 **Responsive Design** — Seamless experience on desktop, tablet, and mobile devices
-- ⚡ **Fast Performance** — AI makes decisions in under 1 second
-- 🎨 **Modern UI** — Clean interface with smooth animations and visual feedback
-- 🎯 **Strategic Depth** — AI analyzes up to 5 moves ahead for challenging gameplay
+The computer's median move takes 0.093 s, measured on 30 positions with an Intel Core Ultra 5 125H.
 
-## 🧠 AI Performance Metrics
+[What it searches](#what-it-searches) · [Run it](#run-it) · [Limits](#limits)
 
-| Metric                | Value                       |
-|-----------------------|----------------------------|
-| **Search Depth**      | 5 levels                   |
-| **Average Response**  | < 1 second                 |
-| **Nodes Evaluated**   | 10,000 - 50,000 per move   |
-| **Algorithm**         | Minimax + Alpha-Beta Prune |
-| **Difficulty Level**  | Challenging                |
+## What it searches
 
-## 🚀 Quick Start
+After each of your moves, the computer searches five moves ahead, its own and yours in turn. It stops at that depth, so it cannot see further. A win or a loss scores about ±1000. Any other position gets a small score. The computer gains points for its pieces in the centre column and for its own horizontal twos and threes with room to complete. It loses more for your horizontal threes.
 
-### Prerequisites
+Alpha-beta pruning skips branches that cannot change the result. In the measurement below it chose the same move as plain minimax in every position while searching about 10 times fewer positions.
 
-- Python 3.7 or higher
-- Git
+| 30 positions, depth 5, Intel Core Ultra 5 125H | Median | Max |
+|---|---:|---:|
+| Time per move, alpha-beta | 0.093 s | 0.246 s |
+| Positions per move, alpha-beta | 1,806 | 3,760 |
+| Time per move, plain minimax | 1.578 s | 1.911 s |
+| Positions per move, plain minimax | 18,299 | 19,607 |
 
-### Installation & Setup
+Source: [`logs/measure.txt`](logs/measure.txt), produced by `python measure.py`. The positions come from seeded random play, with the computer to move.
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/viliusjan/connect4-ai.git
-   cd connect4-ai
-   ```
+## Run it
 
-2. **Install the project's requirements**
-   ```bash
-   pip install flask
-   ```
-   
-3. **Generate a Flask secret key**  
-   Run this in Python:
-   ```python
-   import secrets
-   print(secrets.token_hex(32))
-   ```
-   Copy the generated string.
-
-4. **Set your secret key in `connect4.py`**
-   ```python
-   app = Flask(__name__)
-   app.secret_key = 'paste_your_generated_secret_key_here'
-   ```
-
-5. **Run the game locally**
-   ```bash
-   python3 connect4.py
-   ```
-
-6. **Open your browser**
-   ```
-   Navigate to: http://localhost:8000
-   ```
-
-## 📁 Project Structure
-
-```
-connect4-ai/
-├── connect4.py          # Main Flask application (session-based, multi-user)
-├── templates/           # HTML templates
-└── README.md            # Project documentation
+```bash
+git clone https://github.com/viliusjan/connect4-ai
+cd connect4-ai
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python connect4.py
 ```
 
-## 🎯 Game Rules
+Then open http://localhost:8000.
 
-Connect 4 is a classic strategy game where players take turns dropping colored pieces into a grid:
+- `SECRET_KEY` signs the session cookie. If it is not set, a random key is used, and games reset when the server restarts.
+- Each browser gets its own game. The board and the win/loss count are stored in that browser's session cookie as plain JSON.
+- `python test_connect4.py` plays a full game. It also checks that a tampered cookie or an invalid board starts a new game.
+- Tested with Python 3.12.16, Flask 3.1.3 and NumPy 2.5.5 on Windows 11.
 
-- **Objective:** Be the first to get 4 pieces in a row
-- **Winning Conditions:** Horizontal, vertical, or diagonal connections
-- **Grid Size:** 7 columns × 6 rows
-- **Turn-based:** Players alternate dropping pieces
-- **Gravity Effect:** Pieces fall to the lowest available position
+## Limits
 
-## 🧮 Algorithm Details
+- The search depth is fixed at 5. There is no iterative deepening and no opening book.
+- The position score looks only at the centre column and at horizontal rows. It ignores vertical and diagonal threats until they end the game inside the search.
+- It has not been tested against another Connect 4 engine.
+- It is a local development server (`app.run`), not a production deployment.
 
-The AI uses a sophisticated decision-making process:
+## License
 
-- **Minimax Algorithm:** Evaluates all possible future game states
-- **Alpha-Beta Pruning:** Optimizes search by eliminating inferior branches
-- **Evaluation Function:** Scores board positions based on strategic value
-- **Depth Limitation:** Searches 5 moves ahead for optimal performance balance
-
-## 🤝 Contributing
-
-Contributions are welcome! Here's how you can help:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 🐛 Issues & Support
-
-Found a bug or have a suggestion? Please:
-
-1. Check existing [issues](https://github.com/viliusjan/connect4-ai/issues)
-2. Create a new issue with detailed description
-3. Include steps to reproduce (if applicable)
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Classic Connect 4 game concept by Milton Bradley
-- Minimax algorithm implementation inspired by AI game theory
-- Thanks to the Python and Flask communities
-
----
-
-**Enjoy playing Connect 4 AI! 🎉**
-
-*Challenge yourself against an intelligent opponent and improve your strategic skills.*
+MIT, see [LICENSE](LICENSE).
